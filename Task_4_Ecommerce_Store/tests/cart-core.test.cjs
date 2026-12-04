@@ -1,0 +1,13 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),C=require('../cart-core.js');
+const products=[{id:1,price:10.99,title:'Travel bag',description:'A day bag',category:"men's clothing",rating:{rate:4.5}},{id:2,price:89.01,title:'Camera',description:'Everyday tech',category:'electronics',rating:{rate:4.9}}];
+test('add combines quantities without mutating previous cart',()=>{const original=[{id:1,quantity:1}];assert.deepEqual(C.addToCart(original,1),[{id:1,quantity:2}]);assert.equal(original[0].quantity,1);});
+test('remove and zero quantity remove the correct line',()=>{const cart=[{id:1,quantity:2},{id:2,quantity:1}];assert.deepEqual(C.removeFromCart(cart,1),[{id:2,quantity:1}]);assert.deepEqual(C.updateQuantity(cart,1,0),[{id:2,quantity:1}]);});
+test('quantity limits reject invalid or excessive values',()=>{assert.throws(()=>C.addToCart([{id:1,quantity:99}],1));for(const value of [-1,100,1.5,NaN])assert.throws(()=>C.updateQuantity([{id:1,quantity:1}],1,value));});
+test('empty cart has no shipping or tax',()=>assert.deepEqual(C.calculateTotal([],products),{subtotal:0,shipping:0,tax:0,total:0,count:0}));
+test('subtotal, tax rounding, and shipping use integer cents',()=>assert.deepEqual(C.calculateTotal([{id:1,quantity:3}],products),{subtotal:3297,shipping:800,tax:247,total:4344,count:3}));
+test('free shipping applies at exactly $100',()=>{const t=C.calculateTotal([{id:1,quantity:1},{id:2,quantity:1}],products);assert.equal(t.subtotal,10000);assert.equal(t.shipping,0);assert.equal(t.tax,750);assert.equal(t.total,10750);});
+test('missing products cannot enter total calculations',()=>assert.throws(()=>C.calculateTotal([{id:3,quantity:1}],products)));
+test('storage decode rejects malformed, duplicate, and fractional entries',()=>{assert.deepEqual(C.decodeCart('[{"id":1,"quantity":2}]'),[{id:1,quantity:2}]);for(const raw of ['{bad','{}','[{"id":1,"quantity":0}]','[{"id":1,"quantity":1},{"id":1,"quantity":2}]'])assert.throws(()=>C.decodeCart(raw));});
+test('search combines with category filtering',()=>{assert.equal(C.filterProducts(products,{search:'TECH',category:'electronics'}).length,1);assert.equal(C.filterProducts(products,{search:'TECH',category:'jewelery'}).length,0);});
+test('price and rating sorting do not mutate catalog order',()=>{assert.equal(C.filterProducts(products,{sort:'price-high'})[0].id,2);assert.equal(C.filterProducts(products,{sort:'rating'})[0].id,2);assert.equal(products[0].id,1);});
+test('invalid product catalog is rejected',()=>{assert.throws(()=>C.validateProducts([]));assert.throws(()=>C.validateProducts([{id:1,title:'x',price:-1}]))});
