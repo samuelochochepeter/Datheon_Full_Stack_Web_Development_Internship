@@ -46,7 +46,9 @@ See each project's README for details and test instructions.
 
 ## Live Demonstrations
 
-Live project links will be added after deployment.
+Live project links:
+https://samuelochochepeter.github.io/Datheon_Full_Stack_Web_Development_Internship/Task_2_Task_Manager/
+https://samuelochochepeter.github.io/Datheon_Full_Stack_Web_Development_Internship/Task_4_Ecommerce_Store/
 
 ## Important Notes
 
